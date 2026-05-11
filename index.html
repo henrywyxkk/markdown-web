@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Markdown &#38405;&#35835;&#22120;</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">M</span>
+          <div>
+            <h1>Markdown &#38405;&#35835;&#22120;</h1>
+            <p id="fileName">&#26410;&#36873;&#25321;&#25991;&#20214;</p>
+          </div>
+        </div>
+
+        <label class="file-picker" for="fileInput">
+          <span>&#36873;&#25321; .md &#25991;&#20214;</span>
+          <input id="fileInput" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" />
+        </label>
+
+        <div id="dropZone" class="drop-zone">
+          <strong>&#25302;&#25341;&#25991;&#20214;&#21040;&#36825;&#37324;</strong>
+          <span>&#25903;&#25345; Markdown &#21644;&#32431;&#25991;&#26412;</span>
+        </div>
+
+        <div class="stats" aria-label="&#25991;&#26723;&#32479;&#35745;">
+          <div>
+            <span id="wordCount">0</span>
+            <small>&#23383;&#25968;</small>
+          </div>
+          <div>
+            <span id="headingCount">0</span>
+            <small>&#26631;&#39064;</small>
+          </div>
+          <div>
+            <span id="readTime">0 &#20998;&#38047;</span>
+            <small>&#38405;&#35835;</small>
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="panel-title">&#30446;&#24405;</div>
+          <nav id="outline" class="outline" aria-label="&#25991;&#26723;&#30446;&#24405;">
+            <span class="muted">&#25171;&#24320;&#25991;&#20214;&#21518;&#20250;&#26174;&#31034;&#26631;&#39064;&#30446;&#24405;</span>
+          </nav>
+        </section>
+      </aside>
+
+      <main class="workspace">
+        <header class="toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m21 21-4.3-4.3m1.3-5.2a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z" />
+            </svg>
+            <input id="searchInput" type="search" placeholder="&#25628;&#32034;&#24403;&#21069;&#25991;&#26723;" autocomplete="off" />
+          </div>
+
+          <div class="view-tabs" role="tablist" aria-label="&#35270;&#22270;&#20999;&#25442;">
+            <button class="active" data-view="preview" type="button">&#39044;&#35272;</button>
+            <button data-view="source" type="button">&#28304;&#30721;</button>
+          </div>
+
+          <button id="exportButton" class="icon-button" type="button" title="&#23548;&#20986; HTML" aria-label="&#23548;&#20986; HTML">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+          </button>
+        </header>
+
+        <section id="emptyState" class="empty-state">
+          <div>
+            <span class="empty-mark">.md</span>
+            <h2>&#36873;&#25321;&#19968;&#20010; Markdown &#25991;&#20214;&#24320;&#22987;&#38405;&#35835;</h2>
+            <p>&#39029;&#38754;&#20250;&#22312;&#26412;&#22320;&#35299;&#26512;&#25991;&#20214;&#20869;&#23481;&#65292;&#19981;&#20250;&#19978;&#20256;&#20320;&#30340;&#25991;&#26723;&#12290;</p>
+          </div>
+        </section>
+
+        <article id="preview" class="markdown-body hidden" aria-live="polite"></article>
+        <pre id="source" class="source-view hidden" aria-label="Markdown &#28304;&#30721;"></pre>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
