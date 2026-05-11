@@ -463,6 +463,17 @@ input {
   padding: 0 2px;
 }
 
+.markdown-body mjx-container {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}
+
+.markdown-body mjx-container[display="true"] {
+  margin: 18px 0;
+  padding: 4px 0;
+}
+
 .source-view {
   min-height: calc(100vh - 156px);
   padding: 28px;

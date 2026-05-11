@@ -25,8 +25,11 @@ const sampleMarkdown = `# Markdown \u9605\u8bfb\u5668
 - \u6807\u9898\u3001\u6bb5\u843d\u3001\u5217\u8868
 - **\u52a0\u7c97**\u3001*\u659c\u4f53*\u3001\`\u884c\u5185\u4ee3\u7801\`
 - \u5f15\u7528\u3001\u4ee3\u7801\u5757\u3001\u8868\u683c\u3001\u94fe\u63a5\u548c\u56fe\u7247
+- \u884c\u5185\u516c\u5f0f $J_{eddy}$ \u548c\u5757\u7ea7\u516c\u5f0f
 
 > \u6587\u4ef6\u53ea\u5728\u6d4f\u89c8\u5668\u672c\u5730\u89e3\u6790\u3002
+
+$$J = J_{source} + J_{eddy}$$
 
 \`\`\`js
 console.log("Hello Markdown");
@@ -51,16 +54,47 @@ function slugify(text, index) {
   return slug || `heading-${index + 1}`;
 }
 
+function protectInlineSegments(text) {
+  const tokens = [];
+
+  function store(value, renderer) {
+    const key = `@@MDTOKEN${tokens.length}@@`;
+    tokens.push({ key, value, renderer });
+    return key;
+  }
+
+  let protectedText = text.replace(/`([^`]+)`/g, (_, code) => {
+    return store(code, (value) => `<code>${escapeHtml(value)}</code>`);
+  });
+
+  protectedText = protectedText.replace(/\$\$([\s\S]+?)\$\$/g, (match) => {
+    return store(match, (value) => escapeHtml(value));
+  });
+
+  protectedText = protectedText.replace(/(^|[^\\$])\$([^\s$](?:[\s\S]*?[^\s$])?)\$/g, (_, prefix, body) => {
+    return `${prefix}${store(`$${body}$`, (value) => escapeHtml(value))}`;
+  });
+
+  return {
+    text: protectedText,
+    restore(html) {
+      return tokens.reduce((result, token) => {
+        return result.replaceAll(token.key, token.renderer(token.value));
+      }, html);
+    },
+  };
+}
+
 function inlineMarkdown(text) {
-  let html = escapeHtml(text);
+  const protectedSegments = protectInlineSegments(text);
+  let html = escapeHtml(protectedSegments.text);
   html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" />');
   html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
-  html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
   html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   html = html.replace(/__([^_]+)__/g, "<strong>$1</strong>");
   html = html.replace(/\*([^*]+)\*/g, "<em>$1</em>");
   html = html.replace(/_([^_]+)_/g, "<em>$1</em>");
-  return html;
+  return protectedSegments.restore(html);
 }
 
 function isTableBlock(lines, index) {
@@ -257,6 +291,17 @@ function highlightSearch(html, query) {
   return template.innerHTML;
 }
 
+function typesetMath() {
+  if (!window.MathJax?.typesetPromise || currentView !== "preview" || !currentMarkdown) {
+    return;
+  }
+
+  window.MathJax.typesetClear?.([preview]);
+  window.MathJax.typesetPromise([preview]).catch((error) => {
+    console.warn("MathJax typeset failed:", error);
+  });
+}
+
 function render(markdown, name = "\u793a\u4f8b\u6587\u6863") {
   currentMarkdown = markdown;
   const parsed = parseMarkdown(markdown);
@@ -279,6 +324,7 @@ function render(markdown, name = "\u793a\u4f8b\u6587\u6863") {
 
   emptyState.classList.add("hidden");
   updateView();
+  typesetMath();
 }
 
 function updateView() {
@@ -287,6 +333,8 @@ function updateView() {
   viewButtons.forEach((button) => {
     button.classList.toggle("active", button.dataset.view === currentView);
   });
+
+  typesetMath();
 }
 
 async function loadFile(file) {
@@ -325,7 +373,10 @@ viewButtons.forEach((button) => {
 
 searchInput.addEventListener("input", () => {
   preview.innerHTML = highlightSearch(currentHtml, searchInput.value);
+  typesetMath();
 });
+
+window.addEventListener("load", typesetMath);
 
 exportButton.addEventListener("click", () => {
   if (!currentMarkdown) {
@@ -339,6 +390,20 @@ exportButton.addEventListener("click", () => {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(fileName.textContent)}</title>
   <link rel="stylesheet" href="styles.css" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [["$", "$"], ["\\\\(", "\\\\)"]],
+        displayMath: [["$$", "$$"], ["\\\\[", "\\\\]"]],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+      }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
 <body>
   <main class="markdown-body">${currentHtml}</main>
